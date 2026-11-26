@@ -2,7 +2,8 @@ FROM amake/wine:bullseye AS inno
 
 USER root
 
-RUN apt-get update \
+RUN sed -i 's#deb.debian.org/debian-security#archive.debian.org/debian-security#; s#deb.debian.org/debian#archive.debian.org/debian#' /etc/apt/sources.list \
+    && apt-get update \
     && apt-get install -y --no-install-recommends procps xvfb \
     && rm -rf /var/lib/apt/lists/*
 
