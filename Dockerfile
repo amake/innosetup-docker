@@ -2,7 +2,8 @@ FROM amake/wine:wine64-bullseye AS inno
 
 USER root
 
-RUN apt-get update \
+RUN sed -i 's#deb.debian.org/debian-security#archive.debian.org/debian-security#; s#deb.debian.org/debian#archive.debian.org/debian#' /etc/apt/sources.list \
+    && apt-get update \
     && apt-get install -y --no-install-recommends procps xvfb \
     && rm -rf /var/lib/apt/lists/*
 
@@ -11,6 +12,8 @@ ENV WINEDEBUG=-all,err+all
 
 # Run virtual X buffer on this port
 ENV DISPLAY=:99
+
+ENV WINEARCH=win64
 
 COPY opt /opt
 ENV PATH=$PATH:/opt/bin
@@ -21,17 +24,17 @@ USER xclient
 # ShowDotFiles=Y. But the registry file is written to disk asynchronously, so
 # wait for it to be updated before proceeding; see
 # https://github.com/amake/innosetup-docker/issues/6
-RUN wine reg add 'HKEY_CURRENT_USER\Software\Wine' /v ShowDotFiles /d Y \
+RUN wine64 reg add 'HKEY_CURRENT_USER\Software\Wine' /v ShowDotFiles /d Y \
     && while [ ! -f /home/xclient/.wine/user.reg ]; do sleep 1; done
 
 # Install Inno Setup binaries
-RUN curl -SL "https://github.com/jrsoftware/issrc/releases/download/is-6_7_4/innosetup-6.7.4.exe" -o is.exe \
-    && wine-x11-run wine is.exe /SP- /VERYSILENT /ALLUSERS /SUPPRESSMSGBOXES /DOWNLOADISCRYPT=1 \
+RUN curl -SL "https://github.com/jrsoftware/issrc/releases/download/is-7_1_1/innosetup-7.1.1-x64.exe" -o is.exe \
+    && wine-x11-run wine64 is.exe /SP- /VERYSILENT /ALLUSERS /SUPPRESSMSGBOXES /DOWNLOADISCRYPT=1 \
     && rm is.exe
 
 # Install unofficial languages
-RUN cd "/home/xclient/.wine/drive_c/Program Files (x86)/Inno Setup 6/Languages" \
-    && curl -L "https://api.github.com/repos/jrsoftware/issrc/tarball/is-6_7_4" \
+RUN cd "/home/xclient/.wine/drive_c/Program Files/Inno Setup 7/Languages" \
+    && curl -L "https://api.github.com/repos/jrsoftware/issrc/tarball/is-7_1_1" \
     | tar xz --strip-components=4 --wildcards "*/Files/Languages/Unofficial/*.isl"
 
 FROM debian:bullseye-slim
@@ -49,11 +52,9 @@ RUN addgroup --system xusers \
 # Install some tools required for creating the image
 # Install wine and related packages
 RUN sed -i 's#deb.debian.org/debian-security#archive.debian.org/debian-security#; s#deb.debian.org/debian#archive.debian.org/debian#' /etc/apt/sources.list \
-    && dpkg --add-architecture i386 \
     && apt-get update \
     && apt-get install -y --no-install-recommends \
     wine \
-    wine32 \
     wine64 \
     osslsigncode \
     && rm -rf /var/lib/apt/lists/*

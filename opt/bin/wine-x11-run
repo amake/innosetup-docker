@@ -2,10 +2,10 @@
 
 Xvfb $DISPLAY &
 tokill=$!
-wine wineboot --init
+wine64 wineboot --init
 waitonprocess wineserver
 "$@"
 retval=$?
 kill -15 $tokill
-wine wineboot --shutdown
+wine64 wineboot --shutdown
 return $retval

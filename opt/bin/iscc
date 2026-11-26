@@ -9,7 +9,7 @@ escone() {
 winpaths() {
     for arg; do
         if [ -e "$arg" ]; then
-            escone "$(winepath -w "$arg")"
+            escone "$(wine64 winepath -w "$arg")"
         else
             escone "$arg"
         fi
@@ -18,14 +18,14 @@ winpaths() {
 }
 
 winenv() {
-    wine cmd /c "echo $1" | tr -d '\r'
+    wine64 cmd /c "echo $1" | tr -d '\r'
 }
 
-PROGFILES_PATH="$(winepath -u "$(winenv %PROGRAMFILES%)")"
+PROGFILES_PATH="$(wine64 winepath -u "$(winenv %PROGRAMFILES%)")"
 
-INNO_BIN="Inno Setup 6/ISCC.exe"
+INNO_BIN="Inno Setup 7/ISCC.exe"
 INNO_PATH="${PROGFILES_PATH}/${INNO_BIN}"
 
 eval set -- "$(winpaths "$@")"
 
-exec wine "$INNO_PATH" "$@"
+exec wine64 "$INNO_PATH" "$@"
