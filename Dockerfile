@@ -48,7 +48,8 @@ RUN addgroup --system xusers \
 
 # Install some tools required for creating the image
 # Install wine and related packages
-RUN dpkg --add-architecture i386 \
+RUN sed -i 's#deb.debian.org/debian-security#archive.debian.org/debian-security#; s#deb.debian.org/debian#archive.debian.org/debian#' /etc/apt/sources.list \
+    && dpkg --add-architecture i386 \
     && apt-get update \
     && apt-get install -y --no-install-recommends \
     wine \
